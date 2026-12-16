@@ -143,17 +143,21 @@ suspend fun refresh(s: AppState): Boolean = try {
             connection.connectTimeout = 8_000
             connection.readTimeout = 8_000
             connection.requestMethod = "GET"
+            connection.useCaches = false
+            connection.setRequestProperty("Cache-Control", "no-cache")
+            connection.setRequestProperty("Pragma", "no-cache")
+            connection.setRequestProperty("Accept", "application/json")
             try {
                 require(connection.responseCode in 200..299)
                 JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
             } finally { connection.disconnect() }
         } to "GitHub"
     }
-    val updates = mapOf("asgariBrut" to "asgBrut", "asgariNet" to "asgNet")
-        .mapValues { (source, _) -> j.getDouble(source).also { require(it.isFinite() && it > 0) } }
-    updates.forEach { (key, value) -> s[key] = value.toString().replace('.', ',') }
-    val year = j.optInt("yil", Calendar.getInstance().get(Calendar.YEAR))
-    require(year in 2000..2100)
+    val gross = j.getDouble("asgariBrut").also { require(it.isFinite() && it > 0) }
+    val net = j.getDouble("asgariNet").also { require(it.isFinite() && it > 0) }
+    val year = j.getInt("yil").also { require(it in 2000..2100) }
+    s["asgBrut"] = gross.toString().replace('.', ',')
+    s["asgNet"] = net.toString().replace('.', ',')
     s["asgariYil"] = year.toString()
     s["asgariKaynak"] = source
     true
