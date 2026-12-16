@@ -1,0 +1,33 @@
+name: Asgari ücreti güncelle
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Bakanlık verisini kontrol et ve JSON'u güncelle
+        run: python scripts/guncelle_asgari_ucret.py
+      - name: Değişen verileri kaydet
+        run: |
+          if git diff --quiet -- asgari-ucret.json app/src/main/assets/asgari-ucret.json; then
+            echo "Asgari ücret verisi değişmedi."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add asgari-ucret.json app/src/main/assets/asgari-ucret.json
+          git commit -m "Asgari ücret verisini güncelle"
+          git push
