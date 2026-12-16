@@ -6,6 +6,10 @@
 
 GitHub'da **Code > Clone** ile depoyu bilgisayara alın; Android Studio'da **Open** seçip klonlanan `4DMaasPro` klasörünü açın. Asgari ücret verisi uygulamanın içinde `app/src/main/assets/asgari-ucret.json` dosyasında da bulunur.
 
+## Görünüm
+
+Ayarlar bölümünden Sistem, Açık veya Koyu temayı seçebilirsiniz. Tercih cihazınızda saklanır.
+
 ## Asgari ücret verisi
 
 Uygulama ilk açıldığında paketteki JSON'u başlangıç verisi olarak kullanır. Sonra kökteki `asgari-ucret.json` dosyasını GitHub'dan kontrol eder ve varsa güncel tutarları cihaza kaydeder. İnternet yoksa uygulama içindeki veya cihazda kayıtlı son veriler kullanılmaya devam eder. Ayarlar bölümündeki **Şimdi Güncelle** düğmesiyle elle de güncellenebilir.
@@ -27,3 +31,4 @@ GitHub Actions, Çalışma ve Sosyal Güvenlik Bakanlığının resmî sayfasın
 Kaynak: [Çalışma ve Sosyal Güvenlik Bakanlığı](https://www.csgb.gov.tr/tr/poco-pages/asgari-ucret/)
 
 Hesaplama tahminidir; kurum ve toplu iş sözleşmesi kurallarına göre farklılık gösterebilir.
+

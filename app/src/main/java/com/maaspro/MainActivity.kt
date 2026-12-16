@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -74,13 +75,13 @@ val DEF = mapOf(
     "vergi" to "0,15", "saat" to "8",
     "asgBrut" to "33030", "asgNet" to "28075,5",           // Her yıl kontrol edin / internetten güncelleyin
     "url" to "https://raw.githubusercontent.com/fk23-tech/4DMaasPro/main/asgari-ucret.json",
-    "asgariYil" to "", "asgariKaynak" to "",
+    "asgariYil" to "", "asgariKaynak" to "", "tema" to "sistem",
     "izinGun" to "0", "yolTipi" to "2"
 )
 val KEYS = listOf(
     "brut", "riskCalisma", "yil", "hizmetTutar", "sosyal", "giyim",
     "riskOran", "geceFark", "gSaat", "bilet", "yolTipi", "tatilGun", "saat", "vergi", "sendika", "istDonem",
-    "asgBrut", "asgNet", "url", "asgariYil", "asgariKaynak", "zamYedek", "ay", "kyil", "kayit", "zGun", "zAy", "zamBilgi", "zamlar", "zDon", "tisAy", "izinGun"
+    "asgBrut", "asgNet", "url", "asgariYil", "asgariKaynak", "zamYedek", "ay", "kyil", "kayit", "zGun", "zAy", "zamBilgi", "zamlar", "zDon", "tisAy", "izinGun", "tema"
 )
 
 class AppState(ctx: Context) {
@@ -242,24 +243,25 @@ fun calc(s: AppState): CalcResult? {
 }
 
 // ---------- Arayüz (web sürümüyle aynı tasarım) ----------
+val LocalAppDark = staticCompositionLocalOf { false }
 val Bg: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF0B1020) else Color(0xFFF4F5FB)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF0B1020) else Color(0xFFF4F5FB)
 val CardC: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF151B2E) else Color(0xFFFFFFFF)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF151B2E) else Color(0xFFFFFFFF)
 val FieldC: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF1A2240) else Color(0xFFEEF0F8)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF1A2240) else Color(0xFFEEF0F8)
 val Line: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF2A3560) else Color(0xFFD5D9EC)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF2A3560) else Color(0xFFD5D9EC)
 val Mint: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF34D399) else Color(0xFF0F9F6E)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF34D399) else Color(0xFF0F9F6E)
 val Rose: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFB7185) else Color(0xFFE11D48)
+    @Composable get() = if (LocalAppDark.current) Color(0xFFFB7185) else Color(0xFFE11D48)
 val TextHi: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFFE8ECF8) else Color(0xFF161A2E)
+    @Composable get() = if (LocalAppDark.current) Color(0xFFE8ECF8) else Color(0xFF161A2E)
 val TextLo: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF8A94B8) else Color(0xFF5F6A8F)
+    @Composable get() = if (LocalAppDark.current) Color(0xFF8A94B8) else Color(0xFF5F6A8F)
 val OnMint: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF0B1020) else Color.White
+    @Composable get() = if (LocalAppDark.current) Color(0xFF0B1020) else Color.White
 
 val INPUTS = listOf("brut", "riskCalisma", "yil", "hizmetTutar", "sosyal",
     "giyim", "riskOran", "geceFark", "gSaat", "bilet", "sendika")
@@ -280,11 +282,25 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val s = AppState(this)
         setContent {
-            val dark = isSystemInDarkTheme()
-            MaterialTheme(
-                colorScheme = if (dark) darkColorScheme(primary = Color(0xFF34D399), surface = Color(0xFF151B2E), onSurface = Color(0xFFE8ECF8))
-                else lightColorScheme(primary = Color(0xFF0F9F6E), surface = Color.White, onSurface = Color(0xFF161A2E))
-            ) { App(s) }
+            val dark = when (s["tema"]) {
+                "koyu" -> true
+                "acik" -> false
+                else -> isSystemInDarkTheme()
+            }
+            SideEffect {
+                window.statusBarColor = if (dark) android.graphics.Color.rgb(11, 16, 32) else android.graphics.Color.rgb(244, 245, 251)
+                window.navigationBarColor = if (dark) android.graphics.Color.rgb(21, 27, 46) else android.graphics.Color.WHITE
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            CompositionLocalProvider(LocalAppDark provides dark) {
+                MaterialTheme(
+                    colorScheme = if (dark) darkColorScheme(primary = Color(0xFF34D399), surface = Color(0xFF151B2E), onSurface = Color(0xFFE8ECF8))
+                    else lightColorScheme(primary = Color(0xFF0F9F6E), surface = Color.White, onSurface = Color(0xFF161A2E))
+                ) { App(s) }
+            }
         }
     }
 }
@@ -326,10 +342,10 @@ fun App(s: AppState) {
     }
     val r = calc(s)
     CompositionLocalProvider(LocalInputTargets provides inputTargets) {
-    Column(Modifier.fillMaxSize().background(Bg).verticalScroll(scrollState).padding(14.dp, 12.dp, 14.dp, 40.dp)) {
+    Column(Modifier.fillMaxSize().background(Bg).verticalScroll(scrollState).padding(10.dp, 8.dp, 10.dp, 24.dp)) {
         Hero(r)
         Text("Hesaplama tahminidir; kurum ve sözleşme kurallarına göre tutarlar farklılık gösterebilir.",
-            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 8.dp))
+            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 6.dp))
         Tabs(tab) { tab = it }
         if (tab == "g" || tab == "k" || tab == "y") PerBar(s, r)
         when (tab) {
@@ -358,29 +374,29 @@ fun Hero(r: CalcResult?) {
     val soft = Color(0xFF8A94B8)
     Column(
         Modifier.fillMaxWidth()
-            .background(Brush.linearGradient(listOf(Color(0xFF22306B), CardC)), RoundedCornerShape(26.dp))
-            .padding(18.dp)
+            .background(Brush.linearGradient(listOf(Color(0xFF22306B), CardC)), RoundedCornerShape(20.dp))
+            .padding(14.dp)
     ) {
-        Text("4D SÜREKLİ İŞÇİ MAAŞ PRO", fontSize = 10.sp, color = soft, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp)) {
-            Text(if (r != null) fmt(r.net) else "0,00", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color(0xFF34D399))
-            Text(" ₺", fontSize = 18.sp, color = soft, modifier = Modifier.padding(bottom = 7.dp))
+        Text("4D SÜREKLİ İŞÇİ MAAŞ PRO", fontSize = 10.sp, color = soft, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 2.dp)) {
+            Text(if (r != null) fmt(r.net) else "0,00", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color(0xFF34D399))
+            Text(" ₺", fontSize = 16.sp, color = soft, modifier = Modifier.padding(bottom = 5.dp))
         }
-        Text("Net maaş", fontSize = 12.sp, color = soft)
+        Text("Net maaş", fontSize = 11.sp, color = soft)
         val tb = r?.toplamBrut ?: 0.0
         val nf = if (r != null && tb > 0) (r.net / tb).toFloat().coerceIn(0.02f, 0.98f) else 0.5f
-        Row(Modifier.padding(vertical = 10.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF2A3560))) {
+        Row(Modifier.padding(vertical = 7.dp).fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF2A3560))) {
             Box(Modifier.weight(nf).fillMaxHeight().background(Color(0xFF34D399)))
             Box(Modifier.weight(1f - nf).fillMaxHeight().background(Color(0xFFFB7185)))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Toplam Brüt", fontSize = 11.sp, color = soft)
-                Text(r?.let { fmt(it.toplamBrut) } ?: "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(r?.let { fmt(it.toplamBrut) } ?: "—", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("Toplam Kesinti", fontSize = 11.sp, color = soft)
-                Text(r?.let { fmt(it.toplamKesinti) } ?: "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFB7185))
+                Text(r?.let { fmt(it.toplamKesinti) } ?: "—", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFB7185))
             }
         }
     }
@@ -390,18 +406,18 @@ fun Hero(r: CalcResult?) {
 fun Tabs(sel: String, onSel: (String) -> Unit) {
     val items = listOf("g" to "Gelirler", "k" to "Kesintiler", "t" to "Tediyeler", "z" to "Zam", "y" to "Yıllık", "a" to "Ayarlar")
     Row(
-        Modifier.padding(vertical = 12.dp).fillMaxWidth().horizontalScroll(rememberScrollState())
-            .background(CardC, RoundedCornerShape(14.dp)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        Modifier.padding(vertical = 8.dp).fillMaxWidth().horizontalScroll(rememberScrollState())
+            .background(CardC, RoundedCornerShape(12.dp)).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         items.forEach { (k, t) ->
             Box(
-                Modifier.widthIn(min = 66.dp).clip(RoundedCornerShape(10.dp))
+                Modifier.widthIn(min = 54.dp).clip(RoundedCornerShape(9.dp))
                     .background(if (sel == k) Mint else Color.Transparent)
-                    .clickable { onSel(k) }.padding(vertical = 10.dp),
+                    .clickable { onSel(k) }.padding(vertical = 7.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(t, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                Text(t, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
                     color = if (sel == k) OnMint else TextLo)
             }
         }
@@ -416,7 +432,7 @@ fun PerBar(s: AppState, r: CalcResult?) {
     val y = s["kyil"].toIntOrNull() ?: now
     val years = (minOf(2024, y)..maxOf(now + 1, y)).toList()
     val ay = (s["ay"].toIntOrNull() ?: 1).coerceIn(1, 12)
-    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
         Picker("Ay", AYLAR[ay - 1], AYLAR, Modifier.weight(1f)) { s["ay"] = (it + 1).toString(); s["zDon"] = ""; s["tisAy"] = "" }
         Picker("Kayıt Yılı", y.toString(), years.map { it.toString() }, Modifier.weight(1f)) { s["kyil"] = years[it].toString() }
         Button(
@@ -425,8 +441,8 @@ fun PerBar(s: AppState, r: CalcResult?) {
                 else msg = "Eksik alan"
             },
             colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = OnMint),
-            shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 14.dp),
-            modifier = Modifier.height(56.dp)
+            shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier.height(48.dp)
         ) { Text(msg, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
     }
 }
@@ -674,6 +690,23 @@ fun Ayarlar(s: AppState) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf("") }
     H2("Ayarlar")
+    val temaSecimi = when (s["tema"]) {
+        "acik" -> "Açık"
+        "koyu" -> "Koyu"
+        else -> "Sistem"
+    }
+    Section("Görünüm") {
+        Text("Renk teması", fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(bottom = 4.dp))
+        Chips(listOf("Sistem", "Açık", "Koyu"), temaSecimi) { secim ->
+            s["tema"] = when (secim) {
+                "Açık" -> "acik"
+                "Koyu" -> "koyu"
+                else -> "sistem"
+            }
+        }
+        Text("Sistem seçeneği telefonunuzun temasını izler.", fontSize = 12.sp, color = TextLo,
+            modifier = Modifier.padding(top = 6.dp))
+    }
     Section("Risk Tablosu") {
         Grid(s, listOf(
             Triple("Risk Çalışma Günü (izin öncesi)", "riskCalisma", true),
@@ -688,12 +721,12 @@ fun Ayarlar(s: AppState) {
     }
     Section("Yol Ücreti Tablosu") {
         Inp("Tam Bilet Fiyatı", s["bilet"], { s["bilet"] = it }, Modifier.fillMaxWidth(), targetKey = "bilet")
-        Text("Yol türü", fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+        Text("Yol türü", fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
         Chips(listOf("Tek Yol · 2", "Çift Yol · 4"), if (s["yolTipi"] == "4") "Çift Yol · 4" else "Tek Yol · 2") {
             s["yolTipi"] = if (it.startsWith("Çift")) "4" else "2"
         }
         Text("Bilet fiyatı × (1 + vergi dilimi) × izin sonrası risk günü × yol çarpanı",
-            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 8.dp))
+            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 6.dp))
     }
     Section("Gece Çalışma Farkı") {
         Inp("Gece Çalışma Farkı (0,08)", s["geceFark"], { s["geceFark"] = it }, Modifier.fillMaxWidth(), targetKey = "geceFark")
@@ -703,7 +736,7 @@ fun Ayarlar(s: AppState) {
         Text("Veri yılı: ${s["asgariYil"].ifBlank { "bilinmiyor" }} · Kaynak: ${s["asgariKaynak"].ifBlank { "cihaz kaydı" }}", fontSize = 12.sp,
             color = TextLo, modifier = Modifier.padding(top = 8.dp))
         Text("Yeni yıl verisi yayımlandığında uygulama açılışta otomatik kontrol eder.",
-            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 8.dp))
+            fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 6.dp))
         Button(
             onClick = {
                 scope.launch {
@@ -712,23 +745,23 @@ fun Ayarlar(s: AppState) {
                 }
             },
             colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = OnMint),
-            shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(50.dp)
-        ) { Text("Şimdi Güncelle", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-        if (status.isNotEmpty()) Text(status, fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 8.dp))
+            shape = RoundedCornerShape(14.dp), modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(46.dp)
+        ) { Text("Şimdi Güncelle", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        if (status.isNotEmpty()) Text(status, fontSize = 12.sp, color = TextLo, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
 // ---------- Bileşenler ----------
 @Composable
 fun H2(t: String) {
-    Text(t, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextHi, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
+    Text(t, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextHi, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
 }
 
 @Composable
 fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).background(CardC, RoundedCornerShape(20.dp)).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).background(CardC, RoundedCornerShape(16.dp)).padding(11.dp)) {
         Text(title.uppercase(TR), fontSize = 11.sp, color = TextLo, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(7.dp))
         content()
     }
 }
@@ -744,7 +777,7 @@ fun FieldBox(label: String, mod: Modifier = Modifier, focused: Boolean = false, 
             .then(onPositioned?.let { Modifier.onGloballyPositioned(it) } ?: Modifier)
             .clip(shape).background(FieldC).border(1.dp, if (focused) Mint else Line, shape)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp)
+            .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp)
     ) {
         Text(label, fontSize = 11.sp, color = TextLo, maxLines = 1)
         content()
@@ -774,17 +807,17 @@ fun Inp(label: String, value: String, onChange: (String) -> Unit, mod: Modifier 
             value = value,
             onValueChange = { x -> if (!numeric || x.all { it.isDigit() || it == ',' || it == '.' }) onChange(x) },
             singleLine = true,
-            textStyle = TextStyle(fontSize = if (numeric) 16.sp else 14.sp, fontWeight = FontWeight.SemiBold, color = if (bad) Rose else TextHi),
+            textStyle = TextStyle(fontSize = if (numeric) 15.sp else 14.sp, fontWeight = FontWeight.SemiBold, color = if (bad) Rose else TextHi),
             keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Uri),
             cursorBrush = SolidColor(Mint),
             modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             decorationBox = { inner ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
-                        if (value.isEmpty() && numeric) Text("0", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Line)
+                        if (value.isEmpty() && numeric) Text("0", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Line)
                         inner()
                     }
-                    if (suffix != null) Text(suffix, fontSize = 16.sp, color = TextLo, fontWeight = FontWeight.Bold)
+                    if (suffix != null) Text(suffix, fontSize = 15.sp, color = TextLo, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -798,17 +831,17 @@ fun MiniInp(value: String, onChange: (String) -> Unit, mod: Modifier) {
         value = value,
         onValueChange = { x -> if (x.all { it.isDigit() || it == ',' || it == '.' }) onChange(x) },
         singleLine = true,
-        textStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextHi),
+        textStyle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = TextHi),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         cursorBrush = SolidColor(Mint),
-        modifier = mod.background(FieldC, shape).border(1.dp, Line, shape).padding(10.dp)
+        modifier = mod.background(FieldC, shape).border(1.dp, Line, shape).padding(8.dp)
     )
 }
 
 @Composable
 fun Grid(s: AppState, items: List<Triple<String, String, Boolean>>) {
     items.chunked(2).forEachIndexed { i, row ->
-        Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             row.forEach { Inp(it.first, s[it.second], { v -> s[it.second] = v }, Modifier.weight(1f), it.third, targetKey = it.second) }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
@@ -820,7 +853,7 @@ fun Picker(label: String, value: String, options: List<String>, mod: Modifier, o
     var open by remember { mutableStateOf(false) }
     Box(mod) {
         FieldBox(label, Modifier.fillMaxWidth(), onClick = { open = true }) {
-            Text("$value ▾", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextHi, maxLines = 1)
+            Text("$value ▾", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = TextHi, maxLines = 1)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEachIndexed { i, o -> DropdownMenuItem(text = { Text(o) }, onClick = { onPick(i); open = false }) }
@@ -830,14 +863,14 @@ fun Picker(label: String, value: String, options: List<String>, mod: Modifier, o
 
 @Composable
 fun Chips(options: List<String>, sel: String, onSel: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { o ->
             val on = sel == o
             val shape = RoundedCornerShape(10.dp)
             Box(
                 Modifier.clip(shape).background(if (on) Mint else FieldC).border(1.dp, if (on) Mint else Line, shape)
-                    .clickable { onSel(o) }.padding(horizontal = 16.dp, vertical = 8.dp)
-            ) { Text(o, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (on) OnMint else TextLo) }
+                    .clickable { onSel(o) }.padding(horizontal = 12.dp, vertical = 6.dp)
+            ) { Text(o, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) OnMint else TextLo) }
         }
     }
 }
@@ -848,7 +881,7 @@ fun Info(rows: List<Pair<String, String>>) {
         rows.forEach { (l, v) ->
             val t = l.startsWith("TOPLAM")
             if (t) HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp))
-            Row(Modifier.fillMaxWidth().padding(top = if (t) 8.dp else 4.dp, bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().padding(top = if (t) 7.dp else 3.dp, bottom = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(l, fontSize = 13.sp, color = if (t) TextHi else TextLo,
                     fontWeight = if (t) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
                 Text(v, fontSize = 14.sp, color = if (t) Mint else TextHi, fontWeight = if (t) FontWeight.Bold else FontWeight.Medium)
@@ -860,7 +893,7 @@ fun Info(rows: List<Pair<String, String>>) {
 @Composable
 fun TRow(cells: List<String>, header: Boolean = false) {
     if (!header) HorizontalDivider(color = Line)
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         cells.forEachIndexed { i, c ->
             Text(
                 c, modifier = Modifier.weight(1f),
