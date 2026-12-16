@@ -10,6 +10,10 @@ GitHub'da **Code > Clone** ile depoyu bilgisayara alın; Android Studio'da **Ope
 
 Ayarlar bölümünden Sistem, Açık veya Koyu temayı seçebilirsiniz. Tercih cihazınızda saklanır.
 
+## Veri saklama
+
+Girdiğiniz maaş ve çalışma bilgileri uygulamanın telefondaki özel alanında saklanır; uygulama bu bilgileri kendi sunucusuna veya GitHub'a göndermez. Android yedeklemesi açıksa, cihazın otomatik yedeklemesi uygulama tercihlerini Google hesabınıza yedekleyebilir ve yeni telefona geri yükleyebilir. İnternet yalnızca asgari ücret JSON verisini indirmek için kullanılır.
+
 ## Asgari ücret verisi
 
 Uygulama ilk açıldığında paketteki JSON'u başlangıç verisi olarak kullanır. Sonra kökteki `asgari-ucret.json` dosyasını GitHub'dan kontrol eder ve varsa güncel tutarları cihaza kaydeder. İnternet yoksa uygulama içindeki veya cihazda kayıtlı son veriler kullanılmaya devam eder. Ayarlar bölümündeki **Şimdi Güncelle** düğmesiyle elle de güncellenebilir.
